@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { IconCopy, IconLoader2 } from "@tabler/icons-react";
-import { experimental_useObject as useObject } from "@ai-sdk/react";
+import { useObject } from "@ai-sdk/react";
 import { toast } from "sonner";
 import Image from "next/image";
 import { isSupportedImageType, schema } from "@/app/utils";
