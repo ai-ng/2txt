@@ -1,4 +1,9 @@
-import { streamObject } from "ai";
+import {
+	createTextStreamResponse,
+	Output,
+	streamText,
+	toTextStream,
+} from "ai";
 import { isSupportedImageType, schema } from "@/app/utils";
 
 const systemPrompt = `Analyze this image for a fast alt-text and OCR utility.
@@ -29,24 +34,25 @@ export async function POST(req: Request) {
 		);
 	}
 
-	const result = streamObject({
+	const result = streamText({
 		model: "openai/gpt-5-nano",
 		maxOutputTokens: 800,
 		providerOptions: {
 			openai: {
 				reasoningEffort: "minimal",
 				textVerbosity: "low",
+				reasoningSummary: null,
 			},
 		},
-		schema,
-		system: systemPrompt,
+		output: Output.object({ schema }),
+		instructions: systemPrompt,
 		messages: [
 			{
 				role: "user",
 				content: [
 					{
-						type: "image",
-						image,
+						type: "file",
+						data: image,
 						mediaType,
 					},
 				],
@@ -54,7 +60,9 @@ export async function POST(req: Request) {
 		],
 	});
 
-	return result.toTextStreamResponse();
+	return createTextStreamResponse({
+		stream: toTextStream({ stream: result.stream }),
+	});
 }
 
 function decodeBase64Image(dataString: string) {
